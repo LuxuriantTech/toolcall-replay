@@ -21,5 +21,20 @@
     "dependency_paths": ["pip-audit -> requests -> urllib3 (development group)", "pip-audit -> requests -> certifi (development group)"],
     "source_manifest": "preserved unchanged; this record documents the post-release lock amendment",
     "runtime_claim": "No product-runtime remediation is claimed."
-  }
+  },
+  "follow_up_amendments": [
+    {
+      "amendment": "cachecontrol_security_updates",
+      "recorded_on": "2026-12-17",
+      "base_public_commit": "1a195d548829dc9fd131c6f91b0225dfd3c603fb",
+      "amended_files": [
+        {
+          "path": "uv.lock",
+          "previous_sha256": "f007ba79d0d326dbb37adc94d539e59cedd3ef17267b242889d01ee72ec74090",
+          "amended_sha256": "01da41bcf8aa3432488151ada8b862b59104224ab5cfa2a36e96a0df8ec7e50c",
+          "change": "Update filelock 3.32.5 to 4.3.0 and msgpack 1.2.2 to 1.2.3 for pip-audit via CacheControl[filecache]."
+        }
+      ]
+    }
+  ]
 }
