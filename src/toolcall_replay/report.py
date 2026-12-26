@@ -311,27 +311,47 @@ def _atomic(path: Path, content: bytes) -> None:
             os.unlink(temporary)
 
 
+def _render_pair(report: dict[str, JsonValue], output: Path) -> tuple[bytes, bytes]:
+    encoder = json.JSONEncoder(
+        ensure_ascii=False,
+        sort_keys=True,
+        indent=2,
+        allow_nan=False,
+    )
+    chunks: list[bytes] = []
+    rendered_size = 0
+    for chunk in encoder.iterencode(report):
+        encoded = chunk.encode("utf-8")
+        if len(encoded) > MAX_REPORT_BYTES - rendered_size:
+            raise _report_too_large(output)
+        chunks.append(encoded)
+        rendered_size += len(encoded)
+    if rendered_size == MAX_REPORT_BYTES:
+        raise _report_too_large(output)
+    chunks.append(b"\n")
+    rendered = b"".join(chunks)
+    rendered_html = _bounded_html(report, MAX_REPORT_BYTES - len(rendered), output)
+    return rendered, rendered_html
+
+
+def verify_reports(report: dict[str, JsonValue], output: Path) -> None:
+    """Replay the suite and compare both outputs without modifying either."""
+    expected = _render_pair(report, output)
+    for name, content in zip(("report.json", "report.html"), expected, strict=True):
+        target = output / name
+        try:
+            if target.is_file() and not target.is_symlink():
+                with target.open("rb") as stream:
+                    if stream.read(len(content) + 1) == content:
+                        continue
+        except OSError as error:
+            raise ReplayError("REPORT_READ_FAILED", str(target), "cannot read report") from error
+        raise ReplayError("REPORT_MISMATCH", str(target), "missing or different replay report")
+
+
 def write_reports(report: dict[str, JsonValue], output: Path) -> None:
     try:
-        encoder = json.JSONEncoder(
-            ensure_ascii=False,
-            sort_keys=True,
-            indent=2,
-            allow_nan=False,
-        )
-        chunks: list[bytes] = []
-        rendered_size = 0
-        for chunk in encoder.iterencode(report):
-            encoded = chunk.encode("utf-8")
-            if len(encoded) > MAX_REPORT_BYTES - rendered_size:
-                raise _report_too_large(output)
-            chunks.append(encoded)
-            rendered_size += len(encoded)
-        if rendered_size == MAX_REPORT_BYTES:
-            raise _report_too_large(output)
-        chunks.append(b"\n")
-        rendered = b"".join(chunks)
-        rendered_html = _bounded_html(report, MAX_REPORT_BYTES - len(rendered), output)
+        rendered, rendered_html = _render_pair(report, output)
         output.mkdir(parents=True, exist_ok=True)
         if not output.is_dir():
             raise OSError("output is not a directory")

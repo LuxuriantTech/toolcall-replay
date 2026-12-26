@@ -219,6 +219,24 @@ def test_body_size_limit_is_inclusive_and_limit_plus_one_is_rejected() -> None:
     assert caught.value.status == 413
 
 
+@pytest.mark.parametrize("separator", ["\u0085", "\u2028", "\u2029"])
+def test_upload_preserves_unicode_separators_inside_json_strings(separator: str) -> None:
+    events = _events(ROOT / "examples/traces/bounded-update.baseline.jsonl")
+    events[-1]["output"] = {"note": f"first{separator}second"}
+    response = ReplayLabAdapter().replay_bytes(
+        _request(
+            {
+                "scenario_id": "approved-update",
+                "source": "upload",
+                "trace": {"schema_version": "1.0", "events": events},
+            }
+        )
+    )
+
+    assert response["timeline"]["candidate"] == events
+    assert response["determinism"]["verified"] is True
+
+
 def test_upload_at_trace_limit_is_not_rejected_for_small_envelope_overhead() -> None:
     event = {
         "schema_version": "1.0",

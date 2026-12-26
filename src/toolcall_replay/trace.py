@@ -30,7 +30,10 @@ def _file_fingerprint(status: os.stat_result) -> FileFingerprint:
 
 
 def _parse_trace(text: str, path: Path, case_id: str) -> Trace:
-    lines = text.splitlines()
+    # Unicode line separators can occur inside JSON strings.
+    lines = re.split(r"\r\n?|\n", text, maxsplit=MAX_TRACE_EVENTS + 1)
+    if not lines[-1]:
+        lines.pop()
     if len(lines) > MAX_TRACE_EVENTS:
         raise ReplayError(
             "TRACE_EVENT_LIMIT_EXCEEDED",
