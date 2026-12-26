@@ -306,3 +306,57 @@ def test_demo_runs_twice_with_distinct_absolute_artifact_dirs_under_minimal_path
         assert result.returncode == 0, result.stderr
         assert artifact.is_dir()
     assert first != second
+
+
+@pytest.mark.parametrize("fault", ["unexpected-first-exit", "incorrect-optimized-verdict"])
+def test_demo_requires_both_exit_codes_and_valid_rule_results(tmp_path: Path, fault: str) -> None:
+    """Preserve both reports and inject a single CLI contract violation."""
+    (tmp_path / "scripts").mkdir()
+    shutil.copy(ROOT / "scripts/demo.sh", tmp_path / "scripts")
+    shutil.copytree(ROOT / "examples", tmp_path / "examples")
+    python = tmp_path / ".venv/bin/python"
+    python.parent.mkdir(parents=True)
+    python.write_text(
+        """#!/bin/sh
+if [ "$1" != "-m" ]; then exec "$REAL_PYTHON" "$@"; fi
+"$REAL_PYTHON" "$@"
+status=$?
+[ "$status" -eq 1 ] || exit "$status"
+if [ "$FAULT" = unexpected-first-exit ] && [ "$6" = "$ARTIFACT_DIR/one" ]; then
+    exit 0
+fi
+if [ "$FAULT" = incorrect-optimized-verdict ]; then
+    "$REAL_PYTHON" - "$6/report.json" <<'PYTHON'
+import json, sys
+from pathlib import Path
+p = Path(sys.argv[1])
+report = json.loads(p.read_bytes())
+report["cases"][0]["baseline"]["verdict"] = "FAIL"
+p.write_text(json.dumps(report))
+PYTHON
+fi
+exit 1
+""",
+        encoding="utf-8",
+    )
+    python.chmod(0o700)
+    artifacts = tmp_path / "reports"
+    result = subprocess.run(
+        ["/bin/sh", "scripts/demo.sh"],
+        cwd=tmp_path,
+        env={
+            "PATH": "/usr/bin:/bin",
+            "PYTHONPATH": str(ROOT / "src"),
+            "PYTHONOPTIMIZE": "1",
+            "REAL_PYTHON": sys.executable,
+            "ARTIFACT_DIR": str(artifacts),
+            "FAULT": fault,
+        },
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    for run in ("one", "two"):
+        assert (artifacts / run / "report.json").is_file(), result.stderr
+    assert result.returncode != 0, result.stdout
+    assert "BASELINE=PASS" not in result.stdout

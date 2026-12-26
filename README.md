@@ -6,7 +6,7 @@ Compare a baseline and candidate tool-call trace against explicit rules. The eva
 
 ## Try the synthetic example
 
-Requires Python 3.12.14 and uv. The initial installation downloads locked development dependencies; the installed runtime uses the Python standard library.
+For the local browser demo, use Linux with `/proc`, GNU `stat`, Python 3.12.14 and uv. The launcher checks process details and file permissions before managing the server. Setup installs locked development tools. The runtime uses the Python standard library.
 
 From this checkout:
 
@@ -33,11 +33,19 @@ scripts/demo.sh
 
 The script invokes the real `toolcall_replay.cli evaluate` command twice, compares the generated reports and checks those rule IDs. The evaluator exits with code 1 for the expected risky-trace `FAIL`; the script exits with code 0 only when the assertions hold. The locally launched workbench UI uses the evaluator through its adapter. The hosted portfolio walkthrough displays prepared trace data. No tool calls are executed.
 
+To check both saved files against a fresh replay, set `reports` to the `ARTIFACT_DIR` printed above and run the following command.
+
+```sh
+.venv/bin/toolcall-replay verify examples/synthetic-suite.json --output-dir "$reports/one"
+```
+
+Exit 0 confirms that both reports match, including the expected FAIL verdict. Exit 2 signals an error or mismatch. The verifier leaves the files untouched.
+
 ## What this public release contains
 
-This is a clean public source snapshot of the local project, not a copy of its private Git history. Application source files and synthetic input files are unchanged from the verified local implementation. Private orchestration records, author paths, archived build-proof machinery and one-shot research runners are not distributed. Their canonical local versions and history remain preserved.
+This release is based on a public source snapshot of the local project. The local JSONL reader now preserves Unicode line separators inside a record. [`PUBLIC_AMENDMENTS.json`](PUBLIC_AMENDMENTS.json) records the changes to the original snapshot.
 
-The tests shipped here cover the public runtime. They are a defined subset of the larger local verification suite, not a claim that every historical control is reproduced by this package. `SOURCE_MANIFEST.json` identifies every copied file, and `PUBLIC_RELEASE_SCOPE.json` lists the selected runtime tests and the omitted verification categories.
+`SOURCE_MANIFEST.json` identifies the original snapshot. `PUBLIC_RELEASE_SCOPE.json` lists the original tests and omitted checks.
 
 ```sh
 uv run --frozen pytest -q

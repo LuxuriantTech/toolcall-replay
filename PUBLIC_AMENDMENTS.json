@@ -36,5 +36,44 @@
         }
       ]
     }
-  ]
+  ],
+  "local_revision": {
+    "base_commit": "38ab7be86049ac43d6a2f31ea193d3f0452e8b73",
+    "scope": "local",
+    "date": "2026-12-26",
+    "changed_files": [
+      {
+        "path": "README.md",
+        "sha256": "eba9347b3df83ed1ee328b630113b9a09a07c05a2da372829d564d173b18254a"
+      },
+      {
+        "path": "scripts/demo.sh",
+        "sha256": "500f615dcc544dc4b0ab307623555ab61bc887251c5fd9e4efdafa62a5646b65"
+      },
+      {
+        "path": "src/toolcall_replay/cli.py",
+        "sha256": "09d1e9545b1c48e60b960bcd4edd470efe8073251205908cd63b32e338999b3f"
+      },
+      {
+        "path": "src/toolcall_replay/report.py",
+        "sha256": "1068fbe61ed2ed9ecc6f0bd45202d997acf4ec4a7732614a6725968799907d7d"
+      },
+      {
+        "path": "src/toolcall_replay/trace.py",
+        "sha256": "982c14d940a2ed24e9298f56315964ecfdc0908537991791dd2c7e69be3efdfd"
+      },
+      {
+        "path": "tests/test_lab_adapter.py",
+        "sha256": "9aa4762cf7e9ec354c21ac3b15bcbdf68c0d76164b1dd3a103582628032d46fb"
+      },
+      {
+        "path": "tests/test_operational_safety.py",
+        "sha256": "f8fdf653ca072c94cdb57e12bb173949890485d9d71d57dbb8aa7de940b48e2f"
+      },
+      {
+        "path": "tests/test_verify_pair.py",
+        "sha256": "2c1f500afef911699cd93bdb934a22b85182a40694a086b81d96efa0809a30c2"
+      }
+    ]
+  }
 }
